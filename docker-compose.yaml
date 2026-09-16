@@ -45,6 +45,11 @@ services:
     restart: unless-stopped
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000
+      # The NFL model is a separate service in a separate repo with its own database (D9). The
+      # frontend is the one shared surface, so it is the one place that knows about both. From
+      # inside this container the host is `host.docker.internal`; running `npm run dev` on the host
+      # instead, `.env.local` points at localhost:8100.
+      NEXT_PUBLIC_NFL_API_URL: http://host.docker.internal:8100
     ports:
       - "3000:3000"
     volumes:

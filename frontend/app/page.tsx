@@ -4,6 +4,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { usePolling } from "@/hooks/usePolling";
 import { GameCard } from "@/components/GameCard";
 import { TeamSearch } from "@/components/TeamSearch";
+import { SportSwitcher } from "@/components/nfl/SportSwitcher";
 
 interface Team {
   id: number;
@@ -39,11 +40,17 @@ export default function Dashboard() {
   const favoritedTeamIds = new Set(favorites?.map((f) => f.team_id) ?? []);
 
   return (
-    <main className="p-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-      <TeamSearch />
-      {games?.map((game) => (
-        <GameCard key={game.id} game={game} favoritedTeamIds={favoritedTeamIds} />
-      ))}
-    </main>
+    <>
+      <header className="flex flex-wrap items-center justify-between gap-4 px-8 pt-8">
+        <h1 className="text-2xl font-semibold">NBA games</h1>
+        <SportSwitcher active="nba" />
+      </header>
+      <main className="p-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <TeamSearch />
+        {games?.map((game) => (
+          <GameCard key={game.id} game={game} favoritedTeamIds={favoritedTeamIds} />
+        ))}
+      </main>
+    </>
   );
 }
