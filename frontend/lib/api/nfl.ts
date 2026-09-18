@@ -41,12 +41,59 @@ export interface NflPrediction {
   readonly backfilled: boolean;
   readonly neutral_site: boolean;
   readonly features: Readonly<Record<string, number>>;
+
+  /**
+   * Where the game is, derived by the service from stored results rather than from a clock read.
+   *
+   * A game with a final score is `final`; one past its kickoff without a score is `in_progress`.
+   * That ordering is deliberate -- "past kickoff means played" would call a game final an hour
+   * after it started, which is when a reader is most likely to be looking at it.
+   */
+  readonly status: "scheduled" | "in_progress" | "final";
+  readonly home_score: number | null;
+  readonly away_score: number | null;
+  /** 1 home win, 0 away win, **0.5 a tie**. Never derive this from the two scores. */
+  readonly home_result: number | null;
+  /**
+   * Whether the model's favourite won. Computed by the service, and `null` for both an unfinished
+   * game and a tie.
+   *
+   * It is not computed here on purpose. The obvious client-side version is
+   * `home_score > away_score`, which scores every tie as an away win -- the one silent bug this
+   * project names explicitly. Moving it into TypeScript would not make it safe, so the browser is
+   * told the answer rather than trusted to work it out.
+   */
+  readonly correct: boolean | null;
 }
 
 export interface NflUpcomingResponse {
   readonly model_version: string;
   readonly count: number;
   readonly predictions: readonly NflPrediction[];
+}
+
+export interface NflWeekResponse {
+  readonly season: number;
+  readonly week: number | null;
+  readonly requested_week: number | null;
+  readonly count: number;
+  readonly predictions: readonly NflPrediction[];
+  readonly detail?: string;
+}
+
+export interface NflTrackRecordResponse {
+  readonly season: number;
+  readonly model_version: string;
+  readonly live_predictions: number;
+  readonly backfilled_predictions: number;
+  readonly scored: number;
+  readonly note?: string;
+  readonly log_loss?: number;
+  readonly accuracy?: number;
+  readonly auc?: number | null;
+  readonly expected_calibration_error?: number;
+  readonly base_rate_bias?: number;
+  readonly constant_log_loss?: number;
 }
 
 /** The bounds a feature was actually observed within, used to clamp the sliders. */
@@ -99,6 +146,24 @@ export interface SensitivityCurve {
 
 export const nflUpcomingUrl = (limit = 32) =>
   `${NFL_API_URL}/predictions/upcoming?limit=${limit}`;
+
+/**
+ * One week of games, played or not.
+ *
+ * The board's primary call. `nflUpcomingUrl` filters to future kickoffs, so a game leaves it the
+ * moment it starts -- exactly when someone watching wants to see what the model said. Omitting
+ * `week` asks the service for the current one, which it derives from which games have final scores
+ * rather than from today's date, so a week stays current while its last game is still being played.
+ */
+export const nflWeekUrl = (week?: number, season?: number) => {
+  const params = new URLSearchParams();
+  if (week !== undefined) params.set("week", String(week));
+  if (season !== undefined) params.set("season", String(season));
+  const query = params.toString();
+  return `${NFL_API_URL}/predictions/week${query ? `?${query}` : ""}`;
+};
+
+export const nflTrackRecordUrl = () => `${NFL_API_URL}/track-record`;
 
 export const nflModelUrl = () => `${NFL_API_URL}/model`;
 

@@ -11,7 +11,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { favouredSide, groupByWeek, strength } from "./NflBoard";
+import { favouredSide, groupByWeek, scoreline, strength, verdict } from "./NflBoard";
 import { curvePath } from "./SensitivityPanel";
 import type { NflPrediction } from "@/lib/api/nfl";
 
@@ -28,6 +28,11 @@ const base: NflPrediction = {
   backfilled: false,
   neutral_site: false,
   features: {},
+  status: "scheduled",
+  home_score: null,
+  away_score: null,
+  home_result: null,
+  correct: null,
 };
 
 const make = (over: Partial<NflPrediction>): NflPrediction => ({ ...base, ...over });
@@ -151,5 +156,39 @@ describe("the URL boundary", () => {
     const api = readFileSync(join(dir, "..", "..", "lib", "api", "nfl.ts"), "utf8");
     expect(api).toContain("process.env.NEXT_PUBLIC_NFL_API_URL");
     expect(api).not.toMatch(/https?:\/\/localhost/);
+  });
+});
+
+describe("scoreline", () => {
+  it("is absent until there is a score, rather than showing a placeholder", () => {
+    // A dash reads as a zero at a glance. Nothing is the honest rendering of "not yet".
+    expect(scoreline(make({ status: "scheduled" }))).toBeNull();
+    expect(scoreline(make({ status: "in_progress" }))).toBeNull();
+  });
+
+  it("reads away-at-home, matching the order of the matchup above it", () => {
+    expect(
+      scoreline(make({ status: "final", away_score: 30, home_score: 31 })),
+    ).toBe("CAR 30 — ATL 31");
+  });
+});
+
+describe("verdict", () => {
+  it("says nothing about a game that has not finished", () => {
+    expect(verdict(make({ status: "scheduled" }))).toBeNull();
+    expect(verdict(make({ status: "in_progress" }))).toBeNull();
+  });
+
+  it("reports the service's call rather than recomputing it", () => {
+    expect(verdict(make({ status: "final", correct: true }))?.label).toBe("Model was right");
+    expect(verdict(make({ status: "final", correct: false }))?.label).toBe("Model was wrong");
+  });
+
+  it("calls a tie neither right nor wrong", () => {
+    // `correct` is null for a tie as well as for an unfinished game. Rendering that as a miss is
+    // the same silent bug the service refuses to commit -- roughly 0.7% of NFL games, always wrong
+    // in the same direction, invisible in any aggregate.
+    const tie = verdict(make({ status: "final", home_result: 0.5, correct: null }));
+    expect(tie?.label).toBe("Tie — neither");
   });
 });

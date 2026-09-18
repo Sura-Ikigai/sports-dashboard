@@ -21,16 +21,27 @@ import { useFetch } from "@/hooks/useFetch";
 import {
   nflHealthUrl,
   nflModelUrl,
-  nflUpcomingUrl,
+  nflTrackRecordUrl,
+  nflWeekUrl,
   type NflHealthResponse,
   type NflModelResponse,
-  type NflUpcomingResponse,
+  type NflTrackRecordResponse,
+  type NflWeekResponse,
 } from "@/lib/api/nfl";
 
+/** An NFL regular season is 18 weeks, and the model predicts all of them. */
+const WEEKS = Array.from({ length: 18 }, (_, i) => i + 1);
+
 export default function NflPage() {
-  const { data: upcoming, loading, error } = useFetch<NflUpcomingResponse>(nflUpcomingUrl(64));
+  // `null` means "whatever week the service says is current", which is not the same as week 1 --
+  // it is derived from which games have final scores, so it stays put while a Monday-night game is
+  // still being played. The selector lets a reader move off it; landing on it is the default.
+  const [week, setWeek] = useState<number | null>(null);
+
+  const { data: board, loading, error } = useFetch<NflWeekResponse>(nflWeekUrl(week ?? undefined));
   const { data: model } = useFetch<NflModelResponse>(nflModelUrl());
   const { data: health } = useFetch<NflHealthResponse>(nflHealthUrl());
+  const { data: record } = useFetch<NflTrackRecordResponse>(nflTrackRecordUrl());
 
   const [selected, setSelected] = useState<string | null>(null);
   const [feature, setFeature] = useState<string>("off_rating_diff");
@@ -93,17 +104,75 @@ export default function NflPage() {
         </details>
       )}
 
-      {loading && !upcoming && <p>Loading predictions…</p>}
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+        <div>
+          <label
+            htmlFor="week"
+            className="block text-xs font-medium uppercase tracking-wide text-slate-500"
+          >
+            Week
+          </label>
+          <select
+            id="week"
+            value={week ?? ""}
+            onChange={(event) => setWeek(event.target.value === "" ? null : Number(event.target.value))}
+            className="mt-1 rounded border border-slate-400 px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-600 dark:bg-slate-900"
+          >
+            <option value="">Current{board?.week ? ` (week ${board.week})` : ""}</option>
+            {WEEKS.map((n) => (
+              <option key={n} value={n}>
+                Week {n}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/*
+          The live record, and the reason it can read "0 scored" next to sixteen finished games:
+          every scored game so far is backfilled, and a backfilled prediction never counts toward
+          the live trial. Saying that here is the difference between a reader thinking the number is
+          broken and understanding what it is measuring.
+        */}
+        {record && (
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            {record.scored > 0 ? (
+              <>
+                Live record: <strong>{record.scored}</strong> scored,{" "}
+                {record.accuracy !== undefined && (
+                  <>accuracy <strong>{(record.accuracy * 100).toFixed(1)}%</strong>, </>
+                )}
+                log loss <strong>{record.log_loss?.toFixed(4)}</strong>
+                {record.constant_log_loss !== undefined && (
+                  <> against {record.constant_log_loss.toFixed(4)} for always predicting the base rate</>
+                )}
+                . Far too few games to read as skill yet.
+              </>
+            ) : (
+              <>
+                Live record: <strong>0</strong> games scored so far.{" "}
+                {record.backfilled_predictions > 0 && (
+                  <>
+                    The {record.backfilled_predictions} finished games were backfilled and never
+                    count toward it.
+                  </>
+                )}
+              </>
+            )}
+          </p>
+        )}
+      </div>
+
+      {loading && !board && <p>Loading predictions…</p>}
       {error && (
         <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm dark:border-red-800 dark:bg-red-950">
           Could not reach the NFL service: {error}
         </p>
       )}
 
-      {upcoming && (
+      {board && (
         <div className="grid gap-6 lg:grid-cols-2">
           <NflBoard
-            predictions={upcoming.predictions}
+            predictions={board.predictions}
             selectedGameId={selected}
             onSelect={setSelected}
           />
