@@ -90,10 +90,25 @@ export interface NflTrackRecordResponse {
   readonly note?: string;
   readonly log_loss?: number;
   readonly accuracy?: number;
+  /** Wilson bounds. Always present when `accuracy` is, and the half of the pair worth reading. */
+  readonly accuracy_95_low?: number;
+  readonly accuracy_95_high?: number;
+  readonly correct?: number;
+  readonly coin_flip_log_loss?: number;
+  /**
+   * Optional on purpose: the diagnostics below are **withheld** until there are enough games, and
+   * `diagnostics_withheld` carries the reason.
+   *
+   * The fitted constant is the one that matters. It is measured on the same games it is scored
+   * against, which is right at scale and degenerate at the start of a trial — on one game it
+   * predicts that outcome with certainty and scores 0.0, reading as though the model were being
+   * crushed by a baseline that is really just the result already in hand.
+   */
   readonly auc?: number | null;
   readonly expected_calibration_error?: number;
   readonly base_rate_bias?: number;
   readonly constant_log_loss?: number;
+  readonly diagnostics_withheld?: string;
 }
 
 /** The bounds a feature was actually observed within, used to clamp the sliders. */

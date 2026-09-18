@@ -134,18 +134,32 @@ export default function NflPage() {
           broken and understanding what it is measuring.
         */}
         {record && (
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="max-w-prose text-sm text-slate-600 dark:text-slate-400">
             {record.scored > 0 ? (
               <>
-                Live record: <strong>{record.scored}</strong> scored,{" "}
-                {record.accuracy !== undefined && (
-                  <>accuracy <strong>{(record.accuracy * 100).toFixed(1)}%</strong>, </>
+                Live record: <strong>{record.correct ?? 0}</strong> of{" "}
+                <strong>{record.scored}</strong>
+                {/*
+                  The interval, never the bare percentage. One game in, the point estimate is 100%
+                  and the interval runs from 21% -- printing only the first number would be the most
+                  misleading thing on this page.
+                */}
+                {record.accuracy_95_low !== undefined && record.accuracy_95_high !== undefined && (
+                  <>
+                    {" "}
+                    — somewhere between{" "}
+                    <strong>{(record.accuracy_95_low * 100).toFixed(0)}%</strong> and{" "}
+                    <strong>{(record.accuracy_95_high * 100).toFixed(0)}%</strong> with 95%
+                    confidence
+                  </>
                 )}
-                log loss <strong>{record.log_loss?.toFixed(4)}</strong>
-                {record.constant_log_loss !== undefined && (
-                  <> against {record.constant_log_loss.toFixed(4)} for always predicting the base rate</>
-                )}
-                . Far too few games to read as skill yet.
+                . Log loss {record.log_loss?.toFixed(4)}
+                {record.constant_log_loss !== undefined
+                  ? ` against ${record.constant_log_loss.toFixed(4)} for always predicting the base rate.`
+                  : record.coin_flip_log_loss !== undefined
+                    ? ` against ${record.coin_flip_log_loss.toFixed(4)} for a coin flip.`
+                    : "."}{" "}
+                {record.note}
               </>
             ) : (
               <>
