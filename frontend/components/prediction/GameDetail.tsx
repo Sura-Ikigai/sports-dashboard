@@ -41,11 +41,8 @@ export function GameDetailView({
   const { latest } = detail;
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-8 p-4 sm:p-8">
-      <Link
-        href="/"
-        className="inline-block text-sm underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:focus-visible:outline-sky-400"
-      >
+    <main className="mx-auto w-full max-w-4xl space-y-12 px-4 py-8 sm:px-8 sm:py-12">
+      <Link href="/" className="kicker ed-link ed-focus inline-block text-muted">
         &larr; All upcoming predictions
       </Link>
 
@@ -56,8 +53,8 @@ export function GameDetailView({
         teamName={teamName}
       />
 
-      <section aria-labelledby="waterfall-heading" className="space-y-2">
-        <h2 id="waterfall-heading" className="text-lg font-semibold">
+      <section aria-labelledby="waterfall-heading" className="space-y-3">
+        <h2 id="waterfall-heading" className="border-b border-ink pb-1 font-serif text-3xl font-medium">
           Why the model says that
         </h2>
         <ContributionWaterfall
@@ -74,7 +71,7 @@ export function GameDetailView({
           actualProbability={latest.prediction.home_win_probability}
         />
       ) : (
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="font-serif text-base text-muted italic">
           The model parameters are unavailable, so the what-if panel is not shown. Everything above
           is the model&rsquo;s real prediction and is unaffected.
         </p>
@@ -82,7 +79,7 @@ export function GameDetailView({
 
       <PredictionHistory history={detail.history} standing={latest.prediction} />
 
-      <footer className="border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-slate-800">
+      <footer className="agate double-rule pt-5 text-xs text-muted">
         Schedule snapshot{" "}
         {/* Truncated for reading, full value in the title -- D-048's provenance is only useful if
             somebody can copy it, and a 64-character hash in a footer is only ever skimmed. */}

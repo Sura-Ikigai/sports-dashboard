@@ -1,26 +1,147 @@
 @import "tailwindcss";
 
+/*
+ * The editorial palette: a sports section printed on newsprint.
+ *
+ * Colours are tokens rather than Tailwind's stock scale so the dark theme flips in one place and no
+ * component has to carry a `dark:` twin for every class. The directional pair (home blue, away
+ * ochre) is the one the waterfall's sign encoding depends on -- deliberately not green and red,
+ * which the most common colour vision deficiency collapses together -- so it survives the restyle
+ * with its meaning intact, only re-inked.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f4efe6;
+  --paper-deep: #ebe4d6;
+  --ink: #1a1814;
+  --muted: #6b6458;
+  --rule: #d4cab8;
+  --accent: #b42318;
+  --home: #1f4e79;
+  --away: #9a5a12;
+  --hit: #2f6b3a;
+  --miss: #b42318;
+  --proof: #9b2c7a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #15130f;
+    --paper-deep: #1e1b16;
+    --ink: #ece5d8;
+    --muted: #a39a8a;
+    --rule: #3a352c;
+    --accent: #e0614f;
+    --home: #8fb6dd;
+    --away: #e0a35c;
+    --hit: #8cc79a;
+    --miss: #e0614f;
+    --proof: #e07ac4;
   }
 }
 
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-home: var(--home);
+  --color-away: var(--away);
+  --color-hit: var(--hit);
+  --color-miss: var(--miss);
+  --color-proof: var(--proof);
+  --font-serif: var(--font-newsreader);
+  --font-agate: var(--font-plex-condensed);
+  --font-mono: var(--font-plex-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-feature-settings: "kern", "liga";
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@layer components {
+  /* The small capitals line above a headline: section, then what this is. */
+  .kicker {
+    font-family: var(--font-plex-condensed), sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* A printed column rule: one heavy line over one hairline. */
+  .double-rule {
+    position: relative;
+    border-top: 3px solid var(--ink);
+  }
+
+  .double-rule::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 2px;
+    border-top: 1px solid var(--ink);
+  }
+
+  /* Box-score type for tables and figures. */
+  .agate {
+    font-family: var(--font-plex-condensed), sans-serif;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .agate thead th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .ed-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--rule);
+    transition: text-decoration-color 120ms ease;
+  }
+
+  .ed-link:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .ed-focus:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .ed-field {
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    padding: 0.25rem 0.125rem;
+    font-family: var(--font-plex-condensed), sans-serif;
+    font-size: 0.95rem;
+  }
+
+  .ed-field:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .ed-field option {
+    background: var(--paper);
+    color: var(--ink);
+  }
 }

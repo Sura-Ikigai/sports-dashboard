@@ -32,8 +32,7 @@ export interface UpcomingItem {
   readonly prediction: Prediction | null;
 }
 
-const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:focus-visible:outline-sky-400";
+const FOCUS = "ed-focus";
 
 /** The UTC calendar day, as a stable key. */
 export function dayKey(iso: string): string {
@@ -77,81 +76,84 @@ export function UpcomingList({
   const days = groupByDay(items);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       {days.map(([key, games]) => (
         <section key={key} aria-labelledby={`day-${key}`}>
-          <h2 id={`day-${key}`} className="mb-2 text-lg font-semibold">
+          <h2
+            id={`day-${key}`}
+            className="mb-1 flex items-baseline justify-between gap-4 border-b border-ink pb-1 font-serif text-2xl font-medium"
+          >
             {dayLabel(key)}
-            <span className="ml-2 text-sm font-normal text-slate-500">
+            <span className="kicker text-muted">
               {games.length} game{games.length === 1 ? "" : "s"}
             </span>
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm">
+            <table className="agate w-full border-collapse text-[0.95rem]">
               <caption className="sr-only">
                 Games on {dayLabel(key)}, with the model&rsquo;s predicted home win probability.
               </caption>
               <thead>
-                <tr className="border-b border-slate-300 text-left dark:border-slate-700">
-                  <th scope="col" className="py-2 pr-4 font-semibold">
+                <tr className="border-b border-rule text-left">
+                  <th scope="col" className="py-2 pr-4">
                     <span title="Coordinated Universal Time">Tip-off (UTC)</span>
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-semibold">Game</th>
-                  <th scope="col" className="py-2 pr-4 text-right font-semibold">
+                  <th scope="col" className="py-2 pr-4">Game</th>
+                  <th scope="col" className="py-2 pr-4 text-right">
                     Home win probability
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-semibold">Model favours</th>
-                  <th scope="col" className="py-2 font-semibold">
+                  <th scope="col" className="py-2 pr-4">Model favours</th>
+                  <th scope="col" className="py-2">
                     <span className="sr-only">Detail</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {games.map(({ game, prediction }) => (
-                  <tr key={game.game_id} className="border-b border-slate-200 dark:border-slate-800">
-                    <td className="py-2 pr-4 tabular-nums">
+                  <tr
+                    key={game.game_id}
+                    className="border-b border-rule transition-colors hover:bg-paper-deep"
+                  >
+                    <td className="py-2.5 pr-4 text-muted">
                       <time dateTime={game.tip_off}>{timeLabel(game.tip_off)}</time>
                     </td>
-                    <th scope="row" className="py-2 pr-4 text-left font-normal">
+                    <th scope="row" className="py-2.5 pr-4 text-left font-medium">
                       {teamName(game.away_id)}{" "}
-                      <span className="text-slate-500">at</span> {teamName(game.home_id)}
+                      <span className="font-serif font-normal text-muted italic">at</span>{" "}
+                      {teamName(game.home_id)}
                       {game.neutral_site && (
-                        <span className="ml-2 text-xs text-slate-500">neutral site</span>
+                        <span className="kicker ml-2 text-muted">neutral site</span>
                       )}
                     </th>
-                    <td className="py-2 pr-4 text-right tabular-nums">
+                    <td className="py-2.5 pr-4 text-right text-base font-semibold">
                       {prediction ? (
                         `${(prediction.home_win_probability * 100).toFixed(1)}%`
                       ) : (
-                        <span className="text-slate-500">not scored yet</span>
+                        <span className="font-normal text-muted">not scored yet</span>
                       )}
                     </td>
-                    <td className="py-2 pr-4">
+                    <td className="py-2.5 pr-4">
                       {prediction ? (
                         <>
                           <span
-                            className={
-                              prediction.favoured === "home"
-                                ? "text-sky-700 dark:text-sky-300"
-                                : "text-amber-700 dark:text-amber-300"
-                            }
+                            className={`font-medium ${
+                              prediction.favoured === "home" ? "text-home" : "text-away"
+                            }`}
                           >
                             {teamName(
                               prediction.favoured === "home" ? game.home_id : game.away_id,
                             )}
                           </span>
-                          <span className="ml-2 text-xs text-slate-500">
-                            {prediction.band.label}
-                          </span>
+                          <span className="kicker ml-2 text-muted">{prediction.band.label}</span>
                         </>
                       ) : (
-                        <span className="text-slate-500">—</span>
+                        <span className="text-muted">—</span>
                       )}
                     </td>
-                    <td className="py-2">
+                    <td className="py-2.5">
                       <Link
                         href={`/games/${game.game_id}`}
-                        className={`underline underline-offset-2 ${FOCUS}`}
+                        className={`ed-link font-serif italic ${FOCUS}`}
                       >
                         Why<span className="sr-only">
                           {" "}

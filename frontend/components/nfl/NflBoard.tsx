@@ -32,8 +32,8 @@
 
 import type { NflPrediction } from "@/lib/api/nfl";
 
-const CARD =
-  "rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4";
+// A game is a ruled entry in a column, not a floating card.
+const CARD = "border-t border-rule py-3 px-2";
 
 export function groupByWeek(
   predictions: readonly NflPrediction[],
@@ -90,21 +90,21 @@ export function scoreline(p: NflPrediction): string | null {
  */
 export function verdict(p: NflPrediction): { label: string; tone: string } | null {
   if (p.status !== "final") return null;
-  if (p.correct === null) return { label: "Tie — neither", tone: "text-slate-600 dark:text-slate-400" };
+  if (p.correct === null) return { label: "Tie — neither", tone: "text-muted" };
   return p.correct
-    ? { label: "Model was right", tone: "text-emerald-700 dark:text-emerald-400" }
-    : { label: "Model was wrong", tone: "text-rose-700 dark:text-rose-400" };
+    ? { label: "Model was right", tone: "text-hit" }
+    : { label: "Model was wrong", tone: "text-miss" };
 }
 
 const STATUS_BADGE: Record<NflPrediction["status"], { label: string; className: string } | null> = {
   scheduled: null,
   in_progress: {
     label: "In progress",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100",
+    className: "text-accent",
   },
   final: {
     label: "Final",
-    className: "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
+    className: "text-ink",
   },
 };
 
@@ -139,47 +139,37 @@ function GameRow({
         type="button"
         onClick={() => onSelect(p.game_id)}
         aria-pressed={selected}
-        className={`w-full text-left ${CARD} ${
-          selected ? "ring-2 ring-sky-500" : "hover:border-slate-400"
-        } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600`}
+        className={`agate ed-focus w-full text-left transition-colors ${CARD} ${
+          selected
+            ? "border-l-2 border-l-accent bg-paper-deep"
+            : "border-l-2 border-l-transparent hover:bg-paper-deep"
+        }`}
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="font-medium">
-            {p.away_team} @ {p.home_team}
+          <span className="font-serif text-xl font-medium">
+            {p.away_team} <span className="font-normal text-muted italic">at</span> {p.home_team}
           </span>
-          <span className="flex items-baseline gap-2">
-            {badge && (
-              <span className={`rounded px-2 py-0.5 text-xs font-medium ${badge.className}`}>
-                {badge.label}
-              </span>
-            )}
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {kickoffLabel(p.kickoff)}
-            </span>
+          <span className="flex items-baseline gap-3">
+            {badge && <span className={`kicker ${badge.className}`}>{badge.label}</span>}
+            <span className="text-xs text-muted">{kickoffLabel(p.kickoff)}</span>
           </span>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-          <span className="rounded bg-slate-100 px-2 py-0.5 text-xs dark:bg-slate-700">
-            {strength(fav.probability)}
-          </span>
-          <span>
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+          <span className="kicker text-muted">{strength(fav.probability)}</span>
+          <span className="font-semibold">
             {fav.team} {pct(fav.probability)}
           </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            home {pct(p.home_win_probability)}
-          </span>
+          <span className="text-xs text-muted">home {pct(p.home_win_probability)}</span>
           {p.neutral_site && (
-            <span className="text-xs text-amber-700 dark:text-amber-400">
-              neutral site — home advantage does not apply
-            </span>
+            <span className="text-xs text-away">neutral site — home advantage does not apply</span>
           )}
         </div>
 
         {score && (
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-slate-200 pt-2 text-sm dark:border-slate-700">
-            <span className="font-medium tabular-nums">{score}</span>
-            {call && <span className={`text-xs font-medium ${call.tone}`}>{call.label}</span>}
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-dotted border-rule pt-2 text-sm">
+            <span className="font-semibold">{score}</span>
+            {call && <span className={`kicker ${call.tone}`}>{call.label}</span>}
           </div>
         )}
       </button>
@@ -201,7 +191,7 @@ export function NflBoard({
 
   if (predictions.length === 0) {
     return (
-      <p className={CARD}>
+      <p className={`${CARD} font-serif text-base text-muted`}>
         No predictions stored. That is either an empty schedule or a job that has stopped running —
         check the model status above, which is the difference.
       </p>
@@ -209,13 +199,11 @@ export function NflBoard({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {groupByWeek(live).map(([week, games]) => (
         <section key={week}>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            Week {week}
-          </h2>
-          <ul className="space-y-2">
+          <h2 className="border-b border-ink pb-1 font-serif text-2xl font-medium">Week {week}</h2>
+          <ul className="border-b border-rule">
             {games.map((p) => (
               <GameRow
                 key={p.game_id}
@@ -230,7 +218,7 @@ export function NflBoard({
 
       {backfilled.length > 0 && (
         <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <h2 className="border-b border-ink pb-1 font-serif text-2xl font-medium text-muted">
             Backfilled ({backfilled.length})
           </h2>
           {/*
@@ -239,12 +227,12 @@ export function NflBoard({
             mistake. What matters is that they are visibly separate and labelled, so no one reads
             them as part of the live trial.
           */}
-          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">
+          <p className="my-3 max-w-prose font-serif text-base text-muted italic">
             These had already kicked off when the model first predicted them. Their inputs are
             honestly as-of, but the model was built while the outcomes were known — so they belong to
             the backtest and are never counted toward the live record.
           </p>
-          <ul className="space-y-2 opacity-80">
+          <ul className="border-b border-rule opacity-75">
             {backfilled.map((p) => (
               <GameRow
                 key={p.game_id}

@@ -24,40 +24,42 @@ export function PredictionHistory({
   if (history.length <= 1) return null;
 
   return (
-    <section aria-labelledby="history-heading" className="space-y-2">
-      <h2 id="history-heading" className="text-lg font-semibold">
+    <section aria-labelledby="history-heading" className="space-y-3">
+      <h2 id="history-heading" className="border-b border-ink pb-1 font-serif text-3xl font-medium">
         What the model said as the game approached
       </h2>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
-          <caption className="mb-2 text-left text-sm text-slate-600 dark:text-slate-400">
-            Every prediction made for this game. The one marked <strong>scored</strong> is the last
-            before tip-off, and the only one counted in the accuracy record.
+        <table className="agate w-full border-collapse text-[0.95rem]">
+          <caption className="mb-3 text-left font-serif text-base text-muted">
+            Every prediction made for this game. The one marked{" "}
+            <strong className="font-semibold text-ink">scored</strong> is the last before tip-off,
+            and the only one counted in the accuracy record.
           </caption>
           <thead>
-            <tr className="border-b border-slate-300 text-left dark:border-slate-700">
-              <th scope="col" className="py-2 pr-4 font-semibold">Made at</th>
-              <th scope="col" className="py-2 pr-4 text-right font-semibold">Home win probability</th>
-              <th scope="col" className="py-2 font-semibold">Confidence</th>
+            <tr className="border-b border-rule text-left">
+              <th scope="col" className="py-2 pr-4">Made at</th>
+              <th scope="col" className="py-2 pr-4 text-right">Home win probability</th>
+              <th scope="col" className="py-2">Confidence</th>
             </tr>
           </thead>
           <tbody>
             {history.map((entry) => {
               const isStanding = entry.as_of === standing.as_of;
               return (
-                <tr key={entry.as_of} className="border-b border-slate-200 dark:border-slate-800">
-                  <th scope="row" className="py-2 pr-4 text-left font-normal">
+                <tr
+                  key={entry.as_of}
+                  className={`border-b border-rule ${isStanding ? "bg-paper-deep" : ""}`}
+                >
+                  <th scope="row" className="py-2.5 pr-4 text-left font-normal">
                     <time dateTime={entry.as_of}>{new Date(entry.as_of).toUTCString()}</time>
                     {isStanding && (
-                      <span className="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-xs font-semibold text-white dark:bg-slate-200 dark:text-slate-900">
-                        scored
-                      </span>
+                      <span className="kicker ml-3 bg-ink px-1.5 py-0.5 text-paper">scored</span>
                     )}
                   </th>
-                  <td className="py-2 pr-4 text-right tabular-nums">
+                  <td className="py-2.5 pr-4 text-right font-semibold">
                     {(entry.home_win_probability * 100).toFixed(1)}%
                   </td>
-                  <td className="py-2">{entry.band.label}</td>
+                  <td className="py-2.5">{entry.band.label}</td>
                 </tr>
               );
             })}

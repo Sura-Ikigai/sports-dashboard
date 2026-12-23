@@ -16,6 +16,7 @@ import { useState } from "react";
 
 import { NflBoard } from "@/components/nfl/NflBoard";
 import { SensitivityPanel } from "@/components/nfl/SensitivityPanel";
+import { Masthead } from "@/components/editorial/Masthead";
 import { SportSwitcher } from "@/components/nfl/SportSwitcher";
 import { useFetch } from "@/hooks/useFetch";
 import {
@@ -47,76 +48,74 @@ export default function NflPage() {
   const [feature, setFeature] = useState<string>("off_rating_diff");
 
   return (
-    <main className="mx-auto w-full max-w-5xl p-6 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">NFL win probability</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            A PyTorch network, frozen before the games it is predicting.
+    <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-8 sm:py-12">
+      <Masthead
+        kicker="NFL · The week's board"
+        aside={<SportSwitcher active="nfl" />}
+        title="NFL win probability"
+        dek="A PyTorch network, frozen before the games it is predicting."
+      >
+        {/*
+          The job's heartbeat, set as the dateline. A stale board reads in the accent because
+          "stale" and "quiet week" look identical everywhere else on the page.
+        */}
+        {health && (
+          <p
+            className={`agate border-l-2 pl-3 text-sm ${
+              health.status === "ok" ? "border-hit text-muted" : "border-accent text-accent"
+            }`}
+          >
+            {health.status === "ok" && (
+              <>
+                Job last ran {health.age_hours?.toFixed(1)}h ago, writing{" "}
+                {health.predictions_written} predictions. Model{" "}
+                <code className="font-mono text-xs">{health.model_version}</code>.
+              </>
+            )}
+            {health.status === "stale" && (
+              <>
+                The job has not run in {health.age_hours?.toFixed(1)} hours. What is below may be
+                out of date — this is a stale board, not a quiet week.
+              </>
+            )}
+            {health.status === "never_run" && <>{health.detail}</>}
           </p>
-        </div>
-        <SportSwitcher active="nfl" />
-      </header>
-
-      {health && (
-        <div
-          className={`rounded-lg border p-3 text-sm ${
-            health.status === "ok"
-              ? "border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950"
-              : "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
-          }`}
-        >
-          {health.status === "ok" && (
-            <>
-              Job last ran {health.age_hours?.toFixed(1)}h ago, writing{" "}
-              {health.predictions_written} predictions. Model{" "}
-              <code className="text-xs">{health.model_version}</code>.
-            </>
-          )}
-          {health.status === "stale" && (
-            <>
-              The job has not run in {health.age_hours?.toFixed(1)} hours. What is below may be out
-              of date — this is a stale board, not a quiet week.
-            </>
-          )}
-          {health.status === "never_run" && <>{health.detail}</>}
-        </div>
-      )}
+        )}
+      </Masthead>
 
       {model && (
-        <details className="rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700">
-          <summary className="cursor-pointer font-medium">How this model explains itself</summary>
-          <p className="mt-2 text-slate-600 dark:text-slate-300">{model.explanation}</p>
-          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
-            <dt className="text-slate-500">Version</dt>
+        <details className="group border-b border-rule pb-3">
+          <summary className="kicker ed-focus cursor-pointer text-muted hover:text-ink">
+            How this model explains itself
+          </summary>
+          <p className="mt-3 max-w-prose font-serif text-base text-muted">{model.explanation}</p>
+          <dl className="agate mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
+            <dt className="kicker text-muted">Version</dt>
             <dd className="col-span-1 sm:col-span-2">
-              <code>{model.version}</code>
+              <code className="font-mono">{model.version}</code>
             </dd>
-            <dt className="text-slate-500">Architecture</dt>
+            <dt className="kicker text-muted">Architecture</dt>
             <dd className="col-span-1 sm:col-span-2">{model.config}</dd>
-            <dt className="text-slate-500">Inputs</dt>
+            <dt className="kicker text-muted">Inputs</dt>
             <dd className="col-span-1 sm:col-span-2">{model.feature_names.join(", ")}</dd>
-            <dt className="text-slate-500">Corpus</dt>
+            <dt className="kicker text-muted">Corpus</dt>
             <dd className="col-span-1 sm:col-span-2">
-              <code>{model.corpus_fingerprint}</code>
+              <code className="font-mono">{model.corpus_fingerprint}</code>
             </dd>
           </dl>
         </details>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+      <div className="grid gap-6 border-b border-rule pb-5 sm:grid-cols-[auto_1fr] sm:items-end sm:gap-10">
         <div>
-          <label
-            htmlFor="week"
-            className="block text-xs font-medium uppercase tracking-wide text-slate-500"
-          >
+          <label htmlFor="week" className="kicker block text-muted">
             Week
           </label>
           <select
             id="week"
             value={week ?? ""}
             onChange={(event) => setWeek(event.target.value === "" ? null : Number(event.target.value))}
-            className="mt-1 rounded border border-slate-400 px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-600 dark:bg-slate-900"
+            className="ed-field mt-1"
           >
             <option value="">Current{board?.week ? ` (week ${board.week})` : ""}</option>
             {WEEKS.map((n) => (
@@ -134,7 +133,7 @@ export default function NflPage() {
           broken and understanding what it is measuring.
         */}
         {record && (
-          <p className="max-w-prose text-sm text-slate-600 dark:text-slate-400">
+          <p className="max-w-prose font-serif text-base text-muted sm:border-l sm:border-rule sm:pl-8">
             {record.scored > 0 ? (
               <>
                 Live record: <strong>{record.correct ?? 0}</strong> of{" "}
@@ -176,15 +175,15 @@ export default function NflPage() {
         )}
       </div>
 
-      {loading && !board && <p>Loading predictions…</p>}
+      {loading && !board && <p className="font-serif text-muted italic">Loading predictions…</p>}
       {error && (
-        <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm dark:border-red-800 dark:bg-red-950">
+        <p className="agate border-l-2 border-accent pl-3 text-sm text-accent">
           Could not reach the NFL service: {error}
         </p>
       )}
 
       {board && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-10 lg:grid-cols-2">
           <NflBoard
             predictions={board.predictions}
             selectedGameId={selected}

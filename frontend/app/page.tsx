@@ -36,6 +36,7 @@ import { useMemo, useState } from "react";
 import { useFetch } from "@/hooks/useFetch";
 import { teamNamer } from "@/components/prediction/GameDetail";
 import { UpcomingList } from "@/components/prediction/UpcomingList";
+import { Masthead } from "@/components/editorial/Masthead";
 import { SportSwitcher } from "@/components/nfl/SportSwitcher";
 import type { TeamSummary, UpcomingResponse } from "@/components/prediction/types";
 import { MAX_HORIZON_DAYS, teamsUrl, upcomingUrl } from "@/lib/api/predictions";
@@ -57,35 +58,27 @@ export default function UpcomingPage() {
   const teamName = teamNamer(teams.data);
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-8">
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-2xl font-bold sm:text-3xl">Upcoming predictions</h1>
-            <p className="max-w-prose text-sm text-slate-600 dark:text-slate-400">
-              What the model expects, for games tipping off in the window below. Every probability is
-              the <strong>home</strong>{" "}
-              team&rsquo;s. Follow a game through to see which factors moved it.
-            </p>
-          </div>
-          <SportSwitcher active="nba" />
-        </div>
-        <p className="text-sm">
-          <Link
-            href="/scores"
-            className="text-sky-700 underline underline-offset-4 hover:text-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:text-sky-400 dark:hover:text-sky-300"
-          >
-            Live scores and favourites →
-          </Link>
-        </p>
-      </header>
+    <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-8 sm:py-12">
+      <Masthead
+        kicker="NBA · The model's card"
+        aside={<SportSwitcher active="nba" />}
+        title="Upcoming predictions"
+        dek={
+          <>
+            What the model expects, for games tipping off in the window below. Every probability is
+            the <strong className="font-semibold text-ink not-italic">home</strong>{" "}
+            team&rsquo;s.
+            Follow a game through to see which factors moved it.
+          </>
+        }
+      />
 
       <form
-        className="flex flex-wrap items-end gap-4 rounded border border-slate-300 p-3 dark:border-slate-700"
+        className="agate flex flex-wrap items-end gap-x-8 gap-y-4 border-b border-rule pb-4"
         onSubmit={(event) => event.preventDefault()}
       >
         <div>
-          <label htmlFor="from" className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+          <label htmlFor="from" className="kicker block text-muted">
             From
           </label>
           <input
@@ -93,18 +86,18 @@ export default function UpcomingPage() {
             type="date"
             value={from}
             onChange={(event) => setFrom(event.target.value)}
-            className="mt-1 rounded border border-slate-400 px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            className="ed-field mt-1"
           />
         </div>
         <div>
-          <label htmlFor="horizon" className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+          <label htmlFor="horizon" className="kicker block text-muted">
             Looking ahead
           </label>
           <select
             id="horizon"
             value={horizon}
             onChange={(event) => setHorizon(Number(event.target.value))}
-            className="mt-1 rounded border border-slate-400 px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            className="ed-field mt-1"
           >
             {HORIZONS.map((days) => (
               <option key={days} value={days}>
@@ -114,7 +107,7 @@ export default function UpcomingPage() {
           </select>
         </div>
         {upcoming.data && (
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-muted">
             {upcoming.data.games} game{upcoming.data.games === 1 ? "" : "s"},{" "}
             {upcoming.data.predicted} scored
             {upcoming.data.model_version && (
@@ -126,9 +119,14 @@ export default function UpcomingPage() {
             .
           </p>
         )}
+        <Link href="/scores" className="ed-link ed-focus ml-auto text-sm">
+          Live scores and favourites →
+        </Link>
       </form>
 
-      {upcoming.loading && !upcoming.data && <p>Loading predictions…</p>}
+      {upcoming.loading && !upcoming.data && (
+        <p className="font-serif text-muted italic">Loading predictions…</p>
+      )}
 
       {upcoming.error && (
         <p className="text-sm">Predictions could not be loaded: {upcoming.error}.</p>
@@ -137,7 +135,7 @@ export default function UpcomingPage() {
       {upcoming.data && upcoming.data.items.length === 0 && (
         // Naming the window it just asked about is the difference between "there is nothing on" and
         // "something is broken" -- a reader has no other way to tell those apart.
-        <p className="max-w-prose text-sm text-slate-600 dark:text-slate-400">
+        <p className="max-w-prose font-serif text-lg text-muted">
           No games are scheduled between <strong>{from}</strong> and {horizon} days later. The model
           predicts over a seven-day horizon each day, so a window before the season opens will be
           empty — move the date forward to find the opener.

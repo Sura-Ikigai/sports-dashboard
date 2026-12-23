@@ -118,13 +118,11 @@ function Bar({ contribution, scale }: { contribution: number; scale: number }) {
   const direction = directionOf(contribution);
   return (
     <div className="relative h-4 w-full min-w-[8rem]" aria-hidden="true">
-      <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-slate-400 dark:bg-slate-500" />
+      <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-ink" />
       {direction && (
         <div
-          className={`absolute inset-y-1 rounded-sm ${
-            direction === "home"
-              ? "left-1/2 bg-sky-600 dark:bg-sky-400"
-              : "right-1/2 bg-amber-600 dark:bg-amber-400"
+          className={`absolute inset-y-1 ${
+            direction === "home" ? "left-1/2 bg-home" : "right-1/2 bg-away"
           }`}
           style={{ width: `${width}%` }}
         />
@@ -149,27 +147,27 @@ export function ContributionWaterfall({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
-        <caption className="mb-3 text-left text-sm text-slate-600 dark:text-slate-400">
-          {caption}. Contributions are in <strong>log-odds</strong>, not percentage points; they sum
-          to the total exactly.
+      <table className="agate w-full border-collapse text-[0.95rem]">
+        <caption className="mb-3 text-left font-serif text-base text-muted">
+          {caption}. Contributions are in <strong className="font-semibold text-ink">log-odds</strong>
+          , not percentage points; they sum to the total exactly.
         </caption>
         <thead>
-          <tr className="border-b border-slate-300 text-left dark:border-slate-700">
-            <th scope="col" className="py-2 pr-4 font-semibold">
+          <tr className="border-b border-rule text-left">
+            <th scope="col" className="py-2 pr-4">
               Factor
             </th>
-            <th scope="col" className="py-2 pr-4 font-semibold">
+            <th scope="col" className="py-2 pr-4">
               Value
             </th>
-            <th scope="col" className="py-2 pr-4 font-semibold">
+            <th scope="col" className="py-2 pr-4">
               Direction
             </th>
-            <th scope="col" className="py-2 pr-4 text-right font-semibold">
+            <th scope="col" className="py-2 pr-4 text-right">
               Contribution
             </th>
             <th scope="col" className="hidden py-2 sm:table-cell">
-              <span className="flex justify-between text-xs font-normal text-slate-500">
+              <span className="flex justify-between">
                 <span>&larr; away</span>
                 <span aria-hidden="true">0</span>
                 <span>home &rarr;</span>
@@ -185,40 +183,32 @@ export function ContributionWaterfall({
               <tr
                 key={row.key}
                 className={
-                  isTotal
-                    ? "border-t-2 border-slate-400 font-semibold dark:border-slate-600"
-                    : "border-b border-slate-200 dark:border-slate-800"
+                  isTotal ? "border-t-2 border-ink font-semibold" : "border-b border-rule"
                 }
               >
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                <th scope="row" className="py-2.5 pr-4 text-left font-medium">
                   {row.label}
                   {row.kind === "baseline" && (
-                    <span className="block text-xs text-slate-500">
+                    <span className="block font-serif text-sm font-normal text-muted italic">
                       every factor at its average
                     </span>
                   )}
                 </th>
-                <td className="py-2 pr-4 tabular-nums">{row.value ?? "—"}</td>
-                <td className="py-2 pr-4">
+                <td className="py-2.5 pr-4">{row.value ?? "—"}</td>
+                <td className="py-2.5 pr-4">
                   {direction && row.kind !== "baseline" ? (
-                    <span
-                      className={
-                        direction === "home"
-                          ? "text-sky-700 dark:text-sky-300"
-                          : "text-amber-700 dark:text-amber-300"
-                      }
-                    >
+                    <span className={direction === "home" ? "text-home" : "text-away"}>
                       <span aria-hidden="true">{direction === "home" ? "▶ " : "◀ "}</span>
                       {directionLabel(row.kind, direction)}
                     </span>
                   ) : (
-                    <span className="text-slate-500">{directionLabel(row.kind, direction)}</span>
+                    <span className="text-muted">{directionLabel(row.kind, direction)}</span>
                   )}
                 </td>
-                <td className="py-2 pr-4 text-right tabular-nums">
+                <td className="py-2.5 pr-4 text-right">
                   {formatLogOdds(row.contribution)}
                 </td>
-                <td className="hidden py-2 sm:table-cell">
+                <td className="hidden py-2.5 sm:table-cell">
                   <Bar contribution={row.contribution} scale={scale} />
                 </td>
               </tr>
