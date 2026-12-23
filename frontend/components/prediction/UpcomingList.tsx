@@ -89,10 +89,18 @@ export function UpcomingList({
             </span>
           </h2>
           <div className="overflow-x-auto">
-            <table className="agate w-full border-collapse text-[0.95rem]">
+            <table className="agate w-full min-w-[40rem] table-fixed border-collapse text-[0.95rem]">
               <caption className="sr-only">
                 Games on {dayLabel(key)}, with the model&rsquo;s predicted home win probability.
               </caption>
+              {/* Fixed widths, so every day's table lines up with the one above it. */}
+              <colgroup>
+                <col className="w-28" />
+                <col />
+                <col className="w-48" />
+                <col className="w-40" />
+                <col className="w-20" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-rule text-left">
                   <th scope="col" className="py-2 pr-4">
