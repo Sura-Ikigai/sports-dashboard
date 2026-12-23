@@ -35,8 +35,8 @@ import {
   type SensitivityCurve,
 } from "@/lib/api/nfl";
 
-const CARD =
-  "rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4";
+// Set as a figure in the margin column: a heavy rule above, no box around it.
+const CARD = "border-t-2 border-ink pt-3";
 
 const W = 520;
 const H = 200;
@@ -79,13 +79,15 @@ export function SensitivityPanel({
 
   if (!gameId) {
     return (
-      <div className={`${CARD} text-sm text-slate-600 dark:text-slate-300`}>
+      <div className={`${CARD} font-serif text-base text-muted italic`}>
         Pick a game to see how the model responds to each input.
       </div>
     );
   }
-  if (loading && !data) return <div className={CARD}>Loading response curve…</div>;
-  if (error) return <div className={CARD}>Could not load the curve: {error}</div>;
+  if (loading && !data) {
+    return <div className={`${CARD} font-serif text-muted italic`}>Loading response curve…</div>;
+  }
+  if (error) return <div className={`${CARD} agate text-sm`}>Could not load the curve: {error}</div>;
   if (!data) return null;
 
   const innerW = W - PAD.left - PAD.right;
@@ -99,10 +101,11 @@ export function SensitivityPanel({
 
   return (
     <div className={CARD}>
-      <h2 className="text-sm font-semibold">
+      <p className="kicker text-accent">Figure · Response curve</p>
+      <h2 className="mt-1 font-serif text-2xl font-medium">
         {data.away_team} @ {data.home_team} — response curve
       </h2>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-1 font-serif text-sm text-muted italic">
         Everything except one input is held at this game&rsquo;s real values. This is the model
         itself, queried — not an estimate of it.
       </p>
@@ -110,7 +113,7 @@ export function SensitivityPanel({
       <div
         role="group"
         aria-label="Input to vary"
-        className="mt-3 flex flex-wrap gap-2"
+        className="mt-4 flex flex-wrap gap-x-4 gap-y-2"
       >
         {ADJUSTABLE_FEATURES.map((name) => (
           <button
@@ -118,10 +121,10 @@ export function SensitivityPanel({
             type="button"
             onClick={() => onFeatureChange(name)}
             aria-pressed={name === feature}
-            className={`rounded px-2 py-1 text-xs ${
+            className={`kicker ed-focus border-b-2 pb-0.5 transition-colors ${
               name === feature
-                ? "bg-sky-600 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200"
+                ? "border-accent text-ink"
+                : "border-transparent text-muted hover:text-ink"
             }`}
           >
             {featureLabel(name)}
@@ -131,7 +134,7 @@ export function SensitivityPanel({
 
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="mt-3 w-full"
+        className="agate mt-4 w-full"
         role="img"
         aria-label={`Home win probability against ${featureLabel(data.feature)}`}
       >
@@ -144,14 +147,15 @@ export function SensitivityPanel({
                 x2={W - PAD.right}
                 y1={y}
                 y2={y}
-                className="stroke-slate-200 dark:stroke-slate-700"
-                strokeWidth={1}
+                className={p === 0.5 ? "stroke-ink" : "stroke-rule"}
+                strokeWidth={p === 0.5 ? 0.75 : 1}
+                strokeDasharray={p === 0.5 ? "2 3" : undefined}
               />
               <text
                 x={PAD.left - 6}
                 y={y + 3}
                 textAnchor="end"
-                className="fill-slate-500 text-[9px]"
+                className="fill-muted text-[9px]"
               >
                 {(p * 100).toFixed(0)}%
               </text>
@@ -159,34 +163,30 @@ export function SensitivityPanel({
           );
         })}
 
-        <path d={path} className="stroke-sky-600 dark:stroke-sky-400" strokeWidth={2} fill="none" />
+        <path d={path} className="stroke-ink" strokeWidth={2} fill="none" />
 
-        <circle cx={currentX} cy={currentY} r={4} className="fill-amber-500" />
+        <circle cx={currentX} cy={currentY} r={4} className="fill-accent stroke-paper" strokeWidth={2} />
         <text
           x={currentX}
-          y={currentY - 8}
+          y={currentY - 9}
           textAnchor="middle"
-          className="fill-amber-600 text-[9px] dark:fill-amber-400"
+          className="fill-accent text-[9px] font-semibold uppercase tracking-widest"
         >
           now
         </text>
 
-        <text
-          x={PAD.left}
-          y={H - 8}
-          className="fill-slate-500 text-[9px]"
-        >
+        <text x={PAD.left} y={H - 8} className="fill-muted text-[9px]">
           {lo.toFixed(3)}
         </text>
-        <text x={W - PAD.right} y={H - 8} textAnchor="end" className="fill-slate-500 text-[9px]">
+        <text x={W - PAD.right} y={H - 8} textAnchor="end" className="fill-muted text-[9px]">
           {hi.toFixed(3)}
         </text>
-        <text x={W / 2} y={H - 8} textAnchor="middle" className="fill-slate-500 text-[9px]">
+        <text x={W / 2} y={H - 8} textAnchor="middle" className="fill-muted text-[9px]">
           {featureLabel(data.feature)}
         </text>
       </svg>
 
-      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-2 font-serif text-sm text-muted">
         Swept between the 1st and 99th percentiles of what the model was fitted on
         ({data.bounds.low.toFixed(3)} to {data.bounds.high.toFixed(3)}). Beyond those the network
         saturates to a confident number with no evidence behind it, so the curve stops rather than

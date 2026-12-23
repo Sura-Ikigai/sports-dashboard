@@ -28,13 +28,19 @@ export default function GameDetailPage({ params }: { params: Promise<{ gameId: s
   const teams = useFetch<TeamSummary[]>(teamsUrl());
 
   if (detail.loading && !detail.data) {
-    return <main className="p-8">Loading the prediction…</main>;
+    return (
+      <main className="mx-auto w-full max-w-4xl px-4 py-12 font-serif text-muted italic sm:px-8">
+        Loading the prediction…
+      </main>
+    );
   }
   if (detail.error || !detail.data) {
     return (
-      <main className="mx-auto max-w-4xl p-8">
-        <h1 className="text-xl font-semibold">No prediction for this game</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+      <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-8">
+        <h1 className="border-b border-ink pb-1 font-serif text-3xl font-medium">
+          No prediction for this game
+        </h1>
+        <p className="mt-3 max-w-prose font-serif text-base text-muted">
           {detail.error === "HTTP 404"
             ? "The model has not scored this game. Predictions are appended daily over a seven-day horizon, so a game further out than that has none yet."
             : `The prediction could not be loaded: ${detail.error ?? "unknown error"}.`}

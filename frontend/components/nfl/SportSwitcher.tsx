@@ -9,23 +9,23 @@
  * The NBA and NFL entries are deliberately not styled as equivalent products. They are at different
  * stages -- the NBA model is frozen and entering a full-season trial, the NFL one is an experiment
  * mid-season -- and a switcher that implied parity would be the first small lie on the page.
+ *
+ * Set as a newspaper's section index: condensed capitals, the current section underscored in the
+ * accent rather than filled like a button.
  */
 
 import Link from "next/link";
 
-const BASE =
-  "px-4 py-2 text-sm font-medium rounded-md transition-colors focus-visible:outline-2 " +
-  "focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:focus-visible:outline-sky-400";
+const BASE = "kicker ed-focus border-b-2 pb-0.5 transition-colors";
 
-const ACTIVE = "bg-sky-600 text-white";
-const INACTIVE =
-  "text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700";
+const ACTIVE = "border-accent text-ink";
+const INACTIVE = "border-transparent text-muted hover:text-ink";
 
 export type Sport = "nba" | "nfl";
 
 export function SportSwitcher({ active }: { readonly active: Sport }) {
   return (
-    <nav aria-label="Sport" className="flex items-center gap-2">
+    <nav aria-label="Sport" className="flex items-center gap-5">
       <Link
         href="/"
         aria-current={active === "nba" ? "page" : undefined}

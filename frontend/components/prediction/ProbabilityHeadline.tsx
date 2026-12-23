@@ -13,6 +13,8 @@
  * estimate has no way to know that.
  */
 
+import { Masthead } from "@/components/editorial/Masthead";
+
 import type { BandRecord, Prediction, ScheduledGame } from "./types";
 
 const percent = (value: number, digits = 1) => `${(value * 100).toFixed(digits)}%`;
@@ -20,7 +22,7 @@ const percent = (value: number, digits = 1) => `${(value * 100).toFixed(digits)}
 export function BandRecordLine({ record }: { record: BandRecord }) {
   if (record.hit_rate === null || record.games === 0) {
     return (
-      <p className="text-sm text-slate-600 dark:text-slate-400">
+      <p className="max-w-prose font-serif text-base text-muted">
         No games have been scored at this confidence yet, so there is no track record to judge this
         against.
       </p>
@@ -31,9 +33,9 @@ export function BandRecordLine({ record }: { record: BandRecord }) {
       ? ` (95% interval ${percent(record.hit_rate_low, 0)}–${percent(record.hit_rate_high, 0)})`
       : "";
   return (
-    <p className="text-sm text-slate-600 dark:text-slate-400">
+    <p className="max-w-prose font-serif text-base text-muted">
       At this confidence the model has been right{" "}
-      <strong className="text-slate-900 dark:text-slate-100">{percent(record.hit_rate, 0)}</strong>{" "}
+      <strong className="font-semibold text-ink">{percent(record.hit_rate, 0)}</strong>{" "}
       of the time — {record.correct} of {record.games} games{interval}.
     </p>
   );
@@ -55,34 +57,41 @@ export function ProbabilityHeadline({
   const tipOff = new Date(game.tip_off);
 
   return (
-    <section aria-labelledby="prediction-heading" className="space-y-3">
-      <h1 id="prediction-heading" className="text-2xl font-bold sm:text-3xl">
-        {teamName(game.away_id)} at {teamName(game.home_id)}
-      </h1>
-      <p className="text-sm text-slate-600 dark:text-slate-400">
-        <time dateTime={game.tip_off}>{tipOff.toUTCString()}</time>
-        {game.neutral_site && " · neutral site"}
-        {" · "}
-        {game.status.replace("STATUS_", "").toLowerCase()}
-        {game.home_score !== null && game.away_score !== null && (
-          <> · final {game.away_score}–{game.home_score}</>
-        )}
-      </p>
+    <section aria-labelledby="prediction-heading" className="space-y-6">
+      <Masthead
+        headingId="prediction-heading"
+        kicker="NBA · Game preview"
+        aside={
+          <p className="agate text-sm text-muted">
+            <time dateTime={game.tip_off}>{tipOff.toUTCString()}</time>
+            {game.neutral_site && " · neutral site"}
+            {" · "}
+            {game.status.replace("STATUS_", "").toLowerCase()}
+            {game.home_score !== null && game.away_score !== null && (
+              <> · final {game.away_score}–{game.home_score}</>
+            )}
+          </p>
+        }
+        title={
+          <>
+            {teamName(game.away_id)} at {teamName(game.home_id)}
+          </>
+        }
+      />
 
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+      {/* The figure is the page's one loud element: the number, set like a front-page headline. */}
+      <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-end sm:gap-10">
         <div>
-          <div className="text-xs uppercase tracking-wide text-slate-500">
-            {teamName(game.home_id)} win probability
-          </div>
-          <div className="text-5xl font-bold tabular-nums">
+          <div className="kicker text-muted">{teamName(game.home_id)} win probability</div>
+          <div className="font-serif text-7xl leading-none font-medium tracking-tight tabular-nums sm:text-8xl">
             {percent(prediction.home_win_probability)}
           </div>
         </div>
-        <div>
-          <div className="text-xs uppercase tracking-wide text-slate-500">Confidence</div>
-          <div className="text-2xl font-semibold">
+        <div className="border-t border-rule pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8">
+          <div className="kicker text-muted">Confidence</div>
+          <div className="font-serif text-3xl font-medium">
             {prediction.band.label}
-            <span className="ml-2 text-base font-normal text-slate-600 dark:text-slate-400">
+            <span className="ml-3 text-lg font-normal text-muted italic">
               {percent(prediction.confidence, 0)} on {teamName(favouredId)}
             </span>
           </div>
@@ -91,7 +100,7 @@ export function ProbabilityHeadline({
 
       <BandRecordLine record={record} />
 
-      <p className="text-xs text-slate-500">
+      <p className="agate text-xs text-muted">
         Model <code className="font-mono">{prediction.model_version}</code> · predicted{" "}
         <time dateTime={prediction.as_of}>{asOf.toUTCString()}</time>
       </p>
